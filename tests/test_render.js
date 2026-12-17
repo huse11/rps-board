@@ -82,8 +82,7 @@ test('stockRowHtml: 输出18列(名称列即个股超链接, 无独立按钮列)
     };
     const html = R.stockRowHtml(s);
     assert.equal(countCells(html), 18);
-    assert.ok(html.includes('stock-link'), '名称列为超链接');
-    assert.ok(html.includes("onclick=\"openStockDetail('300711.SZ')\""), '名称超链接打开个股详情');
+    assert.ok(!html.includes('openStockDetail'), '个股详情已下线, 名称不再跳转');
     assert.ok(html.includes('广哈通信'), '名称保留');
     assert.ok(!html.includes('>个股<'), '不再有独立个股按钮');
 });
@@ -330,12 +329,12 @@ test('fmtYesterdayCheck: 昨日观点/跟踪板块晋级着色/准确率', () =>
     assert.equal(R.fmtYesterdayCheck(null), '');
 });
 
-test('fmtCoreTargets: 板块chip + 个股链接data-stock', () => {
+test('fmtCoreTargets: 板块chip + 个股名称', () => {
     const html = R.fmtCoreTargets({ targets: [
         { sector: '通信线缆及配套', stocks: [{ name: '长飞光纤', code: '601869.SH' }] }
     ] });
     assert.ok(html.includes('data-sector="通信线缆及配套"'));
-    assert.ok(html.includes('data-stock="601869.SH"'));
+    assert.ok(!html.includes('data-stock'), '个股详情已下线, 不再渲染可点链接');
     assert.ok(html.includes('长飞光纤'));
     const empty = R.fmtCoreTargets({ targets: [], note: '暂无映射' });
     assert.ok(empty.includes('暂无映射'));
@@ -405,7 +404,7 @@ test('buildReviewHtml: V2.0 新增模块卡片全部渲染', () => {
     assert.ok(html.includes('4成'), '仓位指引成数');
     assert.ok(html.includes('中金黄金'), '核心标的个股');
     assert.ok(html.includes('data-sector="黄金"'), '板块chip可点击');
-    assert.ok(html.includes('data-stock="600489.SH"'), '个股链接可点击');
+    assert.ok(!html.includes('data-stock'), '个股详情已下线, 不再渲染可点链接');
     assert.ok(html.includes('涨跌停比失衡'), '异常信号内容');
     assert.ok(html.includes('批量调出赛道归类'), '风险赛道归类');
     assert.ok(html.includes('操作建议'), '风险操作建议');
@@ -1163,10 +1162,10 @@ test('XSS: stockRowHtml 个股名含标签被转义', () => {
     assert.ok(html.includes('&lt;img'), '应输出转义后的 &lt;img');
 });
 
-test('XSS: stockRowHtml onclick 中 ts_code 无法逃逸 JS 字符串', () => {
+test('XSS: stockRowHtml 不再输出 onclick, ts_code 无法注入脚本', () => {
     const evil = "000001';alert(1);//";
     const html = R.stockRowHtml({ ts_code: evil, name: '测试', pct_chg: 1, price: 1, change: 1 });
-    assert.ok(html.includes("\\';alert"), '单引号前有反斜杠转义, alert 无法逃出字符串字面量');
+    assert.ok(!html.includes('onclick'), '个股详情下线后不应再有 onclick 处理器');
     assert.ok(!html.includes("');"), '不存在未转义引号直接闭合逃逸');
 });
 

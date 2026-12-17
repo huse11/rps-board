@@ -1,0 +1,69 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.coverage
+.tox/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Git
+.git/
+.gitignore
+
+# Runtime data (generated at runtime, not in image)
+static/*.json
+static/*.md
+static/daily_cache/
+static/index_cache/
+static/fina_indicator_cache.json
+static/moneyflow_cache.json
+static/market_fund_flow_cache.json
+static/sw_industry_cache.json
+
+# Local config / secrets
+.env
+tk.csv
+.deploy_keys/
+
+# Test outputs
+.coverage
+htmlcov/
+
+# Misc
+*.log
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Scripts not needed in container
+scripts/
+deploy_ai_analysis.bat
+cron_rps.sh.new
+_smoke_render.js
+verify.py
+check_*.py
+run_debug.py
+_*.py
+_*.html
+_*.json
+_*.txt
+tmp_*/
+archive/
+push_api2.py
+push_main.py
+dispatch.py
+fix_api.py
+restore_last.py
+pages.json
+jobs*.json
+runs.json
+dispatch.json
+logs.zip
+rps-board.zip

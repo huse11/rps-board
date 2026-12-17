@@ -28,9 +28,7 @@
 
     function stockRowHtml(s) {
         var code = s.ts_code || '';
-        var nameHtml = code
-            ? '<a class="stock-link" onclick="openStockDetail(\'' + _escJs(code) + '\')">' + _escTxt(dash(s.name)) + '</a>'
-            : _escTxt(dash(s.name));
+        var nameHtml = _escTxt(dash(s.name));
         return '<tr>' +
             '<td>' + dash(s.ts_code) + '</td>' +
             '<td style="text-align:left;">' + nameHtml + '</td>' +
@@ -247,9 +245,7 @@
         return ct.targets.map(function (t) {
             var stocks = (t.stocks || []).map(function (s) {
                 var nm = s.name || s.code || '';
-                var code = s.code || '';
-                return '<a data-stock="' + _escAttr(code) + '" style="color:' + DARK.blue + ';cursor:pointer;text-decoration:underline;font-weight:600;">' +
-                    _escTxt(nm) + '</a>';
+                return _escTxt(nm);
             }).join('、');
             return '<div style="display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0;">' +
                 '<span class="rv-chip" data-sector="' + _escAttr(t.sector || '') +

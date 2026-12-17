@@ -1,0 +1,38 @@
+version: "3.8"
+
+services:
+  # Web API 服务 (FastAPI + uvicorn)
+  web:
+    build: .
+    container_name: rps-board-web
+    ports:
+      - "8000:8000"
+    volumes:
+      - rps-data:/app/static
+    environment:
+      - TZ=Asia/Shanghai
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/version')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # 定时计算任务 (每天 18:30 运行 RPS 计算 + 推荐生成)
+  # 使用同一个镜像，通过 command 覆盖入口
+  cron:
+    build: .
+    container_name: rps-board-cron
+    command: ["python", "run_daily.py"]
+    volumes:
+      - rps-data:/app/static
+    environment:
+      - TZ=Asia/Shanghai
+    restart: unless-stopped
+    depends_on:
+      - web
+
+volumes:
+  rps-data:
+    driver: local
